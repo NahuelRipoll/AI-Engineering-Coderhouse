@@ -13,7 +13,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe main.py
 ```
 
-En macOS o Linux, usá `python3.12 -m venv .venv` y reemplazá ` .\.venv\Scripts\python.exe` por `./.venv/bin/python`. Para crear el archivo de configuración, usá `cp -n .env.example .env`.
+En macOS o Linux, usá `python3.12 -m venv .venv` y reemplazá `.\.venv\Scripts\python.exe` por `./.venv/bin/python`. Para crear el archivo de configuración, usá `cp -n .env.example .env`.
 
 Con `LLM_PROVIDER=mock` podés probar sin claves ni solicitudes a los proveedores. La demo muestra una salida como esta, con la segunda respuesta apareciendo por fragmentos:
 
@@ -44,4 +44,4 @@ Para probar un proveedor real, seleccioná su nombre y completá su clave. Una e
 - `schemas.py` valida los mensajes y la configuración de generación. `temperature` admite valores entre 0 y 2 y `max_tokens` debe ser positivo.
 - `AsyncLLMManager` lee la configuración y elige una implementación de `BaseLLMClient`. `generate()` devuelve un `ModelResponse` y `stream()` entrega fragmentos de texto mediante `yield`.
 - OpenAI recibe el mensaje de sistema dentro de la lista de mensajes. Anthropic lo recibe en el argumento `system`. La temperatura se envía a GPT-6 Luna junto con `reasoning_effort="none"`. Los demás modelos usan su comportamiento predeterminado. [OpenAI](https://developers.openai.com/api/docs/guides/deployment-checklist) · [Anthropic](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
-- Los SDK usan un timeout de 30 segundos por solicitud y hasta dos reintentos para errores transitorios. Si el proveedor sigue fallando, la aplicación muestra un mensaje controlado. Si se corta un stream que ya entregó texto, se informa el error y se conserva lo que se mostró.
+- Los SDK usan un timeout de conexión y lectura de 30 segundos y hasta dos reintentos para errores transitorios. Si el proveedor sigue fallando, la aplicación muestra un mensaje controlado. Si se corta un stream que ya entregó texto, se informa el error y se conserva lo que se mostró.

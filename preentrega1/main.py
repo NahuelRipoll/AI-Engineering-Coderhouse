@@ -14,7 +14,9 @@ async def main() -> None:
     try:
         client = AsyncLLMManager().create_client()
     except ValidationError as error:
-        fields = ", ".join(str(item["loc"][0]).upper() for item in error.errors())
+        fields = ", ".join(
+            str(item["loc"][0]).upper() for item in error.errors(include_input=False)
+        )
         print(f"Configuración inválida. Revisá estas variables: {fields}.")
         return
     except LLMError as error:
