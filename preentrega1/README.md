@@ -2,20 +2,47 @@
 
 El programa pregunta «¿Qué es la entropía?» en dos modos. Primero espera la respuesta completa y después muestra una nueva respuesta por fragmentos. El mismo `main.py` funciona con OpenAI, Anthropic y un proveedor simulado.
 
-## Ejecutar en PowerShell
+## 1. Preparar el entorno
 
-Desde la carpeta de este proyecto, con Python 3.12 instalado:
+Abrí una terminal en la carpeta `preentrega1`, donde están `main.py` y `requirements.txt`. Usá Python 3.12.
+
+**Windows · PowerShell**
 
 ```powershell
+python --version
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+El primer comando debería mostrar `Python 3.12.x`. Si `python` apunta a otra versión, podés usar `py -3.12 -m venv .venv` cuando esa versión esté instalada en el launcher de Windows.
+
+**macOS y Linux**
+
+```bash
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+if [ ! -f .env ]; then cp .env.example .env; fi
+```
+
+## 2. Probar con el proveedor simulado
+
+La primera prueba funciona sin API keys y sin enviar solicitudes a OpenAI ni Anthropic. El comando fija el proveedor en `mock` incluso si ya tenés otro configurado en tu `.env`.
+
+**Windows · PowerShell**
+
+```powershell
+$env:LLM_PROVIDER = 'mock'
 .\.venv\Scripts\python.exe main.py
 ```
 
-En macOS o Linux, usá `python3.12 -m venv .venv` y reemplazá `.\.venv\Scripts\python.exe` por `./.venv/bin/python`. Para crear el archivo de configuración, usá `cp -n .env.example .env`.
+**macOS y Linux**
 
-Con `LLM_PROVIDER=mock` podés probar sin claves ni solicitudes a los proveedores. La demo muestra una salida como esta, con la segunda respuesta apareciendo por fragmentos:
+```bash
+LLM_PROVIDER=mock ./.venv/bin/python main.py
+```
+
+En **Modo normal** vas a ver la respuesta completa en una línea. En **Modo streaming** el texto aparece por fragmentos. Al terminar, la consola debería verse así:
 
 ```text
 --- Modo normal ---
@@ -25,9 +52,41 @@ Con `LLM_PROVIDER=mock` podés probar sin claves ni solicitudes a los proveedore
 La entropía mide cuántas configuraciones microscópicas son compatibles con el estado de un sistema.
 ```
 
-## Variables de entorno
+## 3. Probar con OpenAI o Anthropic
 
-Editá el `.env` que está junto a `main.py`. Las variables definidas en la terminal tienen prioridad.
+Completá en tu `.env` la clave del proveedor que quieras probar. Para probar los dos, completá las dos claves y ejecutá un bloque por proveedor. Cada ejecución hace **dos solicitudes de API**, una por modo, y puede consumir créditos.
+
+| Proveedor | Clave que va en `.env` | Etiqueta esperada en modo normal |
+| --- | --- | --- |
+| OpenAI | `OPENAI_API_KEY` | `[openai]` |
+| Anthropic | `ANTHROPIC_API_KEY` | `[anthropic]` |
+
+**Windows · PowerShell**
+
+```powershell
+# OpenAI
+$env:LLM_PROVIDER = 'openai'
+.\.venv\Scripts\python.exe main.py
+
+# Anthropic
+$env:LLM_PROVIDER = 'anthropic'
+.\.venv\Scripts\python.exe main.py
+```
+
+**macOS y Linux**
+
+```bash
+LLM_PROVIDER=openai ./.venv/bin/python main.py
+LLM_PROVIDER=anthropic ./.venv/bin/python main.py
+```
+
+La prueba sale bien si aparece la etiqueta del proveedor bajo **Modo normal** y también ves texto bajo **Modo streaming**. Las dos respuestas pueden tener distinta redacción porque son solicitudes independientes.
+
+## Configuración
+
+El archivo `.env` va junto a `main.py`. Usá `.env.example` como plantilla y guardá las claves reales solo en tu equipo.
+
+Las variables de la terminal tienen prioridad sobre el archivo. En PowerShell, `$env:LLM_PROVIDER` queda activo en esa sesión. Si querés volver a elegir el proveedor desde `.env`, abrí una terminal nueva o ejecutá `Remove-Item Env:LLM_PROVIDER`.
 
 | Variable | Uso |
 | --- | --- |
@@ -37,7 +96,15 @@ Editá el `.env` que está junto a `main.py`. Las variables definidas en la term
 | `ANTHROPIC_API_KEY` | Obligatoria al elegir `anthropic`. |
 | `ANTHROPIC_MODEL` | Identificador de un modelo compatible con Messages. Valor por defecto `claude-haiku-5-5`. |
 
-Para probar un proveedor real, seleccioná su nombre y completá su clave. Una ejecución hace dos solicitudes y puede consumir créditos. Subí `.env.example` a GitHub y conservá tu `.env` solo en tu equipo.
+## Si la prueba falla
+
+| Qué ves | Qué revisar |
+| --- | --- |
+| `No module named ...` | Instalá `requirements.txt` con el Python de `.venv` y usá ese mismo ejecutable para iniciar `main.py`. |
+| `Falta OPENAI_API_KEY` o `Falta ANTHROPIC_API_KEY` | Completá la variable correspondiente en `.env`. |
+| La clave es inválida o venció | Revisá la clave del proveedor elegido. |
+| Límite de solicitudes o cuota alcanzado | Revisá la cuota y el saldo del proyecto asociado a tu clave. |
+| Error de conexión o tiempo de espera | Revisá tu conexión y volvé a intentar. |
 
 ## Cómo funciona
 
